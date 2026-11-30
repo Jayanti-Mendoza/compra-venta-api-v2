@@ -2,25 +2,34 @@
 
 namespace App\Models;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Role extends Model
 {
     use HasFactory;
+
     /**
-     * Nombre real de la tabla en la base de datos
+     * Nombre real de la tabla en la base de datos.
      */
     protected $table = 'roles';
+
     /**
-     * Campos asignables en masa
+     * Desactivar timestamps automáticos de Eloquent.
+     */
+    public $timestamps = false;
+
+    /**
+     * Campos asignables en masa.
      */
     protected $fillable = [
         'name',
         'description',
     ];
+
     /**
-     * Relación: un rol tiene muchos usuarios
+     * Relación: un rol tiene muchos usuarios.
      */
     public function users()
     {
