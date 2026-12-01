@@ -8,21 +8,29 @@ use Illuminate\Database\Eloquent\Model;
 class TipoDocumento extends Model
 {
     use HasFactory;
-    /**Nombre real de la BD */
-    protected $table ='tipodocumento';
 
-    /**campos asignables */
-    protected $fillable =[
+    /** Nombre real de la BD */
+    protected $table = 'tipodocumento';
+
+    /** Desactivar timestamps si la tabla no tiene created_at / updated_at */
+    public $timestamps = false;
+
+    /** Campos asignables */
+    protected $fillable = [
         'name',
         'description',
         'type',
+        'created_at',
+        'update_at',
     ];
-    /**relación un tipo de documento puede usarse en muchsd compras  */
+
+    /** Relación: un tipo de documento puede usarse en muchas compras */
     public function purchase()
     {
         return $this->hasMany(Purchase::class, 'tipodocumento_id');
     }
-    /**relación un tipo de documento puede usarse en muchas ventas */
+
+    /** Relación: un tipo de documento puede usarse en muchas ventas */
     public function sales()
     {
         return $this->hasMany(Sale::class, 'tipodocumento_id');

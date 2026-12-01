@@ -15,6 +15,10 @@ class User extends Authenticatable
      * Nombre real de la tabla en la base de datos
      */
     protected $table = 'users';
+
+    /** Desactivar timestamps automáticos de Eloquent porque se usan columnas BIGINT (created_at / update_at). */
+    public $timestamps = false;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -24,7 +28,12 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
+        'adress',
+        'photo',
         'role_id',
+        'created_at',
+        'update_at',
     ];
 
     /**
