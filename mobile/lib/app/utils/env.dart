@@ -9,7 +9,7 @@ class Env {
     Para Flutter Web o escritorio:
     http://127.0.0.1:8000/api/v1
   */
-  static const String apiBaseUrl = 'http://192.168.1.186:8000/api/v1';
+  static const String apiBaseUrl = 'http://192.168.3.148:8000/api/v1';
 
   static const String storageTokenKey = 'auth_token';
   static const String storageUserKey = 'auth_user';

@@ -50,20 +50,20 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDmygbceJ-wMNmjRlApdXQn9JO5i4gkKpE',
-    appId: '1:812575350813:web:c33f5efdb6b57fd76ae6f4',
-    messagingSenderId: '812575350813',
-    projectId: 'compraventa-27a30',
-    authDomain: 'compraventa-27a30.firebaseapp.com',
-    storageBucket: 'compraventa-27a30.firebasestorage.app',
-    measurementId: 'G-ZV9ZEBNS64',
+    apiKey: 'AIzaSyAd3OncOzVb1JkxGn39whOl426yiTaJ_OU',
+    appId: '1:1035115865447:web:b2d1fbf1bbfcb90d50fbc2',
+    messagingSenderId: '1035115865447',
+    projectId: 'compra-venta-a519d',
+    authDomain: 'compra-venta-a519d.firebaseapp.com',
+    storageBucket: 'compra-venta-a519d.firebasestorage.app',
+    measurementId: 'G-T66QYYR06G',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDOtEGJYQpHVnqyJVSB1Xas9qEyMuVP-xs',
-    appId: '1:812575350813:android:f4cb3c63b3f4b4456ae6f4',
-    messagingSenderId: '812575350813',
-    projectId: 'compraventa-27a30',
-    storageBucket: 'compraventa-27a30.firebasestorage.app',
+    apiKey: 'AIzaSyCdYQfWFH3CgqsAw_yxgOH34g7kwWOUPrc',
+    appId: '1:1035115865447:android:d954026e15b5f22950fbc2',
+    messagingSenderId: '1035115865447',
+    projectId: 'compra-venta-a519d',
+    storageBucket: 'compra-venta-a519d.firebasestorage.app',
   );
 }

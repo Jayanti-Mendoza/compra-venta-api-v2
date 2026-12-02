@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "812575350813",
-    "project_id": "compraventa-27a30",
-    "storage_bucket": "compraventa-27a30.firebasestorage.app"
+    "project_number": "1035115865447",
+    "project_id": "compra-venta-a519d",
+    "storage_bucket": "compra-venta-a519d.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:812575350813:android:f4cb3c63b3f4b4456ae6f4",
+        "mobilesdk_app_id": "1:1035115865447:android:d954026e15b5f22950fbc2",
         "android_client_info": {
           "package_name": "com.example.compraventa.flutter_ecommerce_andercode_1"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDOtEGJYQpHVnqyJVSB1Xas9qEyMuVP-xs"
+          "current_key": "AIzaSyCdYQfWFH3CgqsAw_yxgOH34g7kwWOUPrc"
         }
       ],
       "services": {

@@ -13,9 +13,7 @@ Future<void> main() async {
 
   await GetStorage.init();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const EcommerceApp());
 }
