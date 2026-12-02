@@ -1,0 +1,12 @@
+php artisan vendor:publish --provider "L5Swagger\L5SwaggerServiceProvider"
+
+php artisan l5-swagger:generate
+
+http://127.0.0.1:8000/api/documentation
+
+3|6JJFa1rrERSvjzQAyipfXyE9kmKdE4lD7CWSAZLWecaaf239
+
+newpassword123
+
+sb-456oi22303733@personal.example.com
+AP&AePp0
