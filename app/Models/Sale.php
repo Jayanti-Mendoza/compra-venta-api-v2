@@ -8,11 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class Sale extends Model
 {
     use HasFactory;
-    /**Nombre real de la tabla BD */
-    protected $table='ventas';
 
-    /**campos asignables */
-    protected $fillable =[
+     /**
+     * Nombre real de la tabla en la BD
+     */
+    protected $table = 'ventas';
+
+    /**
+     * Campos asignables
+     */
+    protected $fillable = [
         'customer_id',
         'user_id',
         'tipodocumento_id',
@@ -22,39 +27,54 @@ class Sale extends Model
         'pdf_path',
         'payment_method',
     ];
-    /**Relación: una ventana pertenece a un cliente */
+
+    /**
+     * Relación: una venta pertenece a un cliente
+     */
     public function customer()
     {
-        return $this-belongsTo(Customer::class, 'customer_id');
+        return $this->belongsTo(Customer::class, 'customer_id');
     }
-    /**Relación una venta fue registrada por un usuario */
+
+    /**
+     * Relación: una venta fue registrada por un usuario
+     */
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }
-    /**Relación:una venta tiene un tipo de documento */
+
+    /**
+     * Relación: una venta tiene un tipo de documento
+     */
     public function tipoDocumento()
     {
         return $this->belongsTo(TipoDocumento::class, 'tipodocumento_id');
     }
-    /**Relación una venta tiene muchos detalles */
-    public function detalis()
+
+    /**
+     * Relación: una venta tiene muchos detalles
+     */
+    public function details()
     {
-    return
-        $this->hasMany(SaleDetail::class, 'sale_id');
+        return $this->hasMany(SaleDetail::class, 'sale_id');
     }
-    /**Relación::una venta puede tener una transacción asociada */
+
+    /**
+     * Relación: una venta puede tener una transacción asociada
+     */
     public function transaction()
     {
         return $this->hasOne(Transaction::class, 'reference_id')
-        ->where('type', 'venta');
+            ->where('type', 'venta');
     }
+
     /**
-     * Relación:una venta puede generar movimientos de inventario
+     * Relación: una venta puede generar movimientos de inventario
      */
     public function inventories()
     {
-        return $this->hasMany(Invetory::class, 'reference_id')
-        ->where('reason', 'like','venta%');
+        return $this->hasMany(Inventory::class, 'reference_id')
+            ->where('reason', 'like', 'Venta%');
     }
 }

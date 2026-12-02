@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Role;
 use Illuminate\Http\Request;
+
+use App\Models\Role;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
-use Throwable;
 
 /**
  * @OA\Tag(
@@ -21,21 +20,18 @@ class RoleController extends Controller
      * @OA\Get(
      *     path="/api/roles",
      *     summary="Listar todos los roles",
-     *     description="Obtiene la lista completa de roles disponibles en el sistema.",
      *     tags={"Roles"},
      *     security={{"bearerAuth":{}}},
      *     @OA\Response(
      *         response=200,
      *         description="Listado de roles obtenido correctamente",
-     *         @OA\JsonContent(
-     *             type="array",
+     *         @OA\JsonContent(type="array",
      *             @OA\Items(
      *                 @OA\Property(property="id", type="integer", example=1),
      *                 @OA\Property(property="name", type="string", example="Administrador")
      *             )
      *         )
      *     ),
-     *     @OA\Response(response=401, description="No autenticado"),
      *     @OA\Response(response=500, description="Error interno del servidor")
      * )
      */
@@ -50,14 +46,14 @@ class RoleController extends Controller
             ]);
 
             return response()->json($roles, 200);
-        } catch (Throwable $e) {
+        } catch (\Exception $e) {
             Log::error('Error al obtener roles', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
 
-            return response()->json(['message' => 'Error al obtener roles.'], 500);
+            return response()->json(['message' => 'Ocurrió un error al obtener los roles.'], 500);
         }
     }
 
@@ -71,7 +67,8 @@ class RoleController extends Controller
      *         required=true,
      *         @OA\JsonContent(
      *             required={"name"},
-     *             @OA\Property(property="name", type="string", example="Administrador")
+     *             @OA\Property(property="name", type="string", example="Supervisor"),
+     *             @OA\Property(property="description", type="string", example="Descripción Supervisor")
      *         )
      *     ),
      *     @OA\Response(response=201, description="Rol creado correctamente"),
@@ -84,32 +81,29 @@ class RoleController extends Controller
         try {
             $validated = $request->validate([
                 'name' => 'required|string|max:255|unique:roles,name',
+                'description' => 'required|string|max:255',
             ]);
 
-            $role = Role::create([
-                'name' => $validated['name'],
-            ]);
+            $role = Role::create($validated);
 
             Log::info('Rol creado', [
                 'role_id' => $role->id,
-                'user_id' => $request->user()?->id ?? null,
+                'user_id' => $request->user()->id ?? null,
                 'timestamp' => now()->toDateTimeString(),
             ]);
 
             return response()->json([
                 'message' => 'Rol creado correctamente.',
-                'data' => $role,
+                'data' => $role
             ], 201);
-        } catch (ValidationException $e) {
-            Log::warning('Error de validación al crear rol', [
-                'errors' => $e->errors(),
-            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::warning('Error de validación al crear rol', ['errors' => $e->errors()]);
 
             return response()->json([
                 'message' => 'Datos inválidos.',
-                'errors' => $e->errors(),
+                'errors' => $e->errors()
             ], 422);
-        } catch (Throwable $e) {
+        } catch (\Exception $e) {
             Log::error('Error inesperado al crear rol', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
@@ -149,7 +143,7 @@ class RoleController extends Controller
             }
 
             return response()->json($role, 200);
-        } catch (Throwable $e) {
+        } catch (\Exception $e) {
             Log::error('Error al obtener rol', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
@@ -176,8 +170,8 @@ class RoleController extends Controller
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *             required={"name"},
-     *             @OA\Property(property="name", type="string", example="Editor")
+     *             @OA\Property(property="name", type="string", example="Editor"),
+     *             @OA\Property(property="description", type="string", example="Descripción Editor")
      *         )
      *     ),
      *     @OA\Response(response=200, description="Rol actualizado correctamente"),
@@ -191,7 +185,7 @@ class RoleController extends Controller
         try {
             $validated = $request->validate([
                 'name' => 'required|string|max:255|unique:roles,name,' . $id,
-                'desciption'=> 'nulllable|string|mas:500',
+                'description' => 'nullable|string|max:500',
             ]);
 
             $role = Role::find($id);
@@ -201,37 +195,31 @@ class RoleController extends Controller
                 return response()->json(['message' => 'Rol no encontrado.'], 404);
             }
 
-            $role->update([
-                'name' => $validated['name'],
-            ]);
+            $role->update($validated);
 
             Log::info('Rol actualizado', [
                 'role_id' => $role->id,
-                'user_id' => $request->user()?->id ?? null,
-                'timestamp' => now()->toDateTimeString(),
+                'user_id' => $request->user()->id ?? null,
             ]);
 
             return response()->json([
                 'message' => 'Rol actualizado correctamente.',
-                'data' => $role,
+                'data' => $role
             ], 200);
-        } catch (ValidationException $e) {
+        } catch (\Illuminate\Validation\ValidationException $e) {
             Log::warning('Error de validación al actualizar rol', ['errors' => $e->errors()]);
-
             return response()->json([
                 'message' => 'Datos inválidos.',
-                'errors' => $e->errors(),
+                'errors' => $e->errors()
             ], 422);
-        } catch (Throwable $e) {
+        } catch (\Exception $e) {
             Log::error('Error inesperado al actualizar rol', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
 
-            return response()->json([
-                'message' => 'Ocurrió un error al actualizar el rol.',
-            ], 500);
+            return response()->json(['message' => 'Ocurrió un error al actualizar el rol.'], 500);
         }
     }
 
@@ -271,7 +259,7 @@ class RoleController extends Controller
             ]);
 
             return response()->json(['message' => 'Rol eliminado correctamente.'], 200);
-        } catch (Throwable $e) {
+        } catch (\Exception $e) {
             Log::error('Error inesperado al eliminar rol', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),

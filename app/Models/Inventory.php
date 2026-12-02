@@ -8,10 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class Inventory extends Model
 {
     use HasFactory;
-    /**Nombre real de la table en la BD */
+
+    /**
+     * Nombre real de la tabla en la BD
+     */
     protected $table = 'inventories';
-    /**campos asignables */
-    protected $fillable =[
+
+    /**
+     * Campos asignables
+     */
+    protected $fillable = [
         'product_id',
         'type',
         'quantity',
@@ -19,25 +25,38 @@ class Inventory extends Model
         'user_id',
         'created_at',
     ];
-    /**Relación: el movimiento pertenece a un producto */
+
+    /**
+     * Relación: el movimiento pertenece a un producto
+     */
     public function product()
     {
         return $this->belongsTo(Product::class, 'product_id');
     }
-    /**Relacion el movimiento fue realizado por un usuario */
-    public function user() {
-        return$this->belongsTo(User::class, 'user_id');
+
+    /**
+     * Relación: el movimiento fue realizado por un usuario
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
-    /**Relación: si el movimiento proviene de una compra  */
+
+    /**
+     * Relación: si el movimiento proviene de una compra
+     */
     public function purchase()
     {
         return $this->belongsTo(Purchase::class, 'reference_id')
-        ->where('reason','like', 'compra%');
+            ->where('reason', 'like', 'Compra%');
     }
-    /**Relacion:si el moviemto proviene de una venta */
+
+    /**
+     * Relación: si el movimiento proviene de una venta
+     */
     public function sale()
     {
-        return $this->belongsTo (Sale::class, 'reference_id')
-        ->where('reason', 'like','venta%');
+        return $this->belongsTo(Sale::class, 'reference_id')
+            ->where('reason', 'like', 'Venta%');
     }
 }

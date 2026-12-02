@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+
+use App\Models\User;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -42,7 +43,7 @@ class UserController extends Controller
 
             return response()->json($users, 200);
         } catch (\Exception $e) {
-            Log::error('Error al obtener los usuarios', [
+            Log::error('Error al obtener usuarios', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
@@ -70,7 +71,7 @@ class UserController extends Controller
      *                 @OA\Property(property="phone", type="string", example="+51987654321"),
      *                 @OA\Property(property="address", type="string", example="Av. Los Olivos 123"),
      *                 @OA\Property(property="role_id", type="integer", example=2),
-     *                 @OA\Property(property="photo", type="string", format="binary")
+     *                 @OA\Property(property="photo", type="file")
      *             )
      *         )
      *     ),
@@ -82,6 +83,7 @@ class UserController extends Controller
     public function store(Request $request)
     {
         try {
+            // 🔹 Validación
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
                 'email' => 'required|email|unique:users,email',
@@ -92,40 +94,32 @@ class UserController extends Controller
                 'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             ]);
 
+            // 🔹 Procesar foto si existe
             if ($request->hasFile('photo')) {
                 $path = $request->file('photo')->store('users', 'public');
                 $validated['photo'] = 'storage/' . $path;
             }
 
-            $now = time();
+            // 🔹 Encriptar contraseña
+            $validated['password'] = Hash::make($validated['password']);
 
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-                'phone' => $validated['phone'] ?? '',
-                'adress' => $validated['address'] ?? '',
-                'photo' => $validated['photo'] ?? '',
-                'role_id' => $validated['role_id'],
-                'created_at' => $now,
-                'update_at' => $now,
-            ]);
+            // 🔹 Crear usuario
+            $user = User::create($validated);
 
             Log::info('Usuario creado correctamente', [
                 'user_id' => $user->id,
-                'created_by' => $request->user()?->id,
+                'created_by' => $request->user()->id ?? null,
             ]);
 
             return response()->json([
                 'message' => 'Usuario creado correctamente.',
-                'data' => $user,
+                'data' => $user
             ], 201);
         } catch (\Illuminate\Validation\ValidationException $e) {
             Log::warning('Error de validación al crear usuario', ['errors' => $e->errors()]);
-
             return response()->json([
                 'message' => 'Datos inválidos.',
-                'errors' => $e->errors(),
+                'errors' => $e->errors()
             ], 422);
         } catch (\Exception $e) {
             Log::error('Error inesperado al crear usuario', [
@@ -133,7 +127,6 @@ class UserController extends Controller
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
-
             return response()->json(['message' => 'Error al crear el usuario.'], 500);
         }
     }
@@ -167,110 +160,111 @@ class UserController extends Controller
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
-
             return response()->json(['message' => 'Error al obtener el usuario.'], 500);
         }
     }
 
     /**
-     * @OA\Put(
-     *     path="/api/users/{id}",
-     *     summary="Actualizar un usuario existente",
+     * @OA\Post(
+     *     path="/api/users/update",
+     *     summary="Actualizar usuario existente (multipart/form-data)",
+     *     description="Permite actualizar un usuario, incluyendo su foto, pasando el ID dentro del formulario. Si no se envía una foto nueva, se mantiene la anterior.",
      *     tags={"Usuarios"},
      *     security={{"bearerAuth":{}}},
-     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\MediaType(
      *             mediaType="multipart/form-data",
      *             @OA\Schema(
+     *                 required={"id"},
+     *                 @OA\Property(property="id", type="integer", example=9),
      *                 @OA\Property(property="name", type="string", example="Juan Pérez"),
      *                 @OA\Property(property="email", type="string", example="juan@example.com"),
      *                 @OA\Property(property="password", type="string", example="12345678"),
      *                 @OA\Property(property="phone", type="string", example="+51987654321"),
      *                 @OA\Property(property="address", type="string", example="Av. Lima 345"),
      *                 @OA\Property(property="role_id", type="integer", example=2),
-     *                 @OA\Property(property="photo", type="string", format="binary")
+     *                 @OA\Property(property="photo", type="string", format="binary", description="Foto del usuario (jpg, jpeg, png)")
      *             )
      *         )
      *     ),
      *     @OA\Response(response=200, description="Usuario actualizado correctamente"),
      *     @OA\Response(response=404, description="Usuario no encontrado"),
+     *     @OA\Response(response=422, description="Datos inválidos"),
      *     @OA\Response(response=500, description="Error interno del servidor")
      * )
      */
-    public function update(Request $request, $id)
+    public function update(Request $request)
     {
         try {
+            // ✅ Validar los datos
             $validated = $request->validate([
-                'name' => 'sometimes|string|max:255',
-                'email' => 'sometimes|email|unique:users,email,' . $id,
+                'id' => 'required|integer|exists:users,id',
+                'name' => 'nullable|string|max:255',
+                'email' => 'nullable|email|unique:users,email,' . $request->id,
                 'password' => 'nullable|string|min:6',
                 'phone' => 'nullable|string|max:50',
                 'address' => 'nullable|string|max:255',
-                'role_id' => 'sometimes|integer|exists:roles,id',
-                'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+                'role_id' => 'nullable|integer|exists:roles,id',
+                // No validamos "photo" como image si está vacío
             ]);
 
-            $user = User::find($id);
-
+            // 🔍 Buscar usuario
+            $user = User::find($request->id);
             if (!$user) {
-                Log::warning('Usuario no encontrado', ['id' => $id]);
+                Log::warning('Usuario no encontrado', ['id' => $request->id]);
                 return response()->json(['message' => 'Usuario no encontrado.'], 404);
             }
 
-            if ($request->hasFile('photo')) {
-                if ($user->photo) {
-                    $oldPath = str_replace('storage/', '', $user->photo);
-                    if (Storage::disk('public')->exists($oldPath)) {
-                        Storage::disk('public')->delete($oldPath);
-                    }
+            // 📸 Procesar foto solo si realmente se envió un archivo válido
+            if ($request->hasFile('photo') && $request->file('photo')->isValid()) {
+                // Eliminar la anterior si existe
+                if ($user->photo && Storage::disk('public')->exists(str_replace('storage/', '', $user->photo))) {
+                    Storage::disk('public')->delete(str_replace('storage/', '', $user->photo));
                 }
 
                 $path = $request->file('photo')->store('users', 'public');
                 $validated['photo'] = 'storage/' . $path;
+            } else {
+                // Mantener la foto anterior
+                $validated['photo'] = $user->photo;
             }
 
+            // 🔐 Encriptar contraseña si se envía una nueva
             if (!empty($validated['password'])) {
                 $validated['password'] = Hash::make($validated['password']);
             } else {
                 unset($validated['password']);
             }
 
-            if (array_key_exists('address', $validated)) {
-                $validated['adress'] = $validated['address'] ?? '';
-                unset($validated['address']);
-            }
-
-            if (array_key_exists('phone', $validated) && $validated['phone'] === null) {
-                $validated['phone'] = '';
-            }
-
-            $validated['update_at'] = time();
-
-            $user->update($validated);
+            // 🧩 Actualizar los campos válidos
+            $user->fill($validated);
+            $user->save();
 
             Log::info('Usuario actualizado correctamente', [
                 'user_id' => $user->id,
-                'updated_by' => $request->user()?->id,
+                'updated_fields' => $validated,
+                'updated_by' => $request->user()->id ?? null,
             ]);
 
             return response()->json([
                 'message' => 'Usuario actualizado correctamente.',
-                'data' => $user->fresh('role'),
+                'data' => $user->fresh('role')
             ], 200);
+
         } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::warning('Error de validación al actualizar usuario', ['errors' => $e->errors()]);
             return response()->json([
                 'message' => 'Datos inválidos.',
-                'errors' => $e->errors(),
+                'errors' => $e->errors()
             ], 422);
+
         } catch (\Exception $e) {
-            Log::error('Error al actualizar usuario', [
+            Log::error('Error inesperado al actualizar usuario', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
-
             return response()->json(['message' => 'Error al actualizar el usuario.'], 500);
         }
     }
@@ -279,12 +273,37 @@ class UserController extends Controller
      * @OA\Delete(
      *     path="/api/users/{id}",
      *     summary="Eliminar un usuario por ID",
+     *     description="Elimina un usuario existente del sistema usando su ID. También elimina su foto de perfil si existe.",
      *     tags={"Usuarios"},
      *     security={{"bearerAuth":{}}},
-     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Usuario eliminado correctamente"),
-     *     @OA\Response(response=404, description="Usuario no encontrado"),
-     *     @OA\Response(response=500, description="Error interno del servidor")
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="ID del usuario a eliminar",
+     *         @OA\Schema(type="integer", example=9)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Usuario eliminado correctamente",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Usuario eliminado correctamente.")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Usuario no encontrado",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Usuario no encontrado.")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Error interno del servidor",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Error al eliminar el usuario.")
+     *         )
+     *     )
      * )
      */
     public function destroy($id)
@@ -297,13 +316,12 @@ class UserController extends Controller
                 return response()->json(['message' => 'Usuario no encontrado.'], 404);
             }
 
-            if ($user->photo) {
-                $oldPath = str_replace('storage/', '', $user->photo);
-                if (Storage::disk('public')->exists($oldPath)) {
-                    Storage::disk('public')->delete($oldPath);
-                }
+            // 📸 Eliminar foto si existe
+            if ($user->photo && Storage::disk('public')->exists(str_replace('storage/', '', $user->photo))) {
+                Storage::disk('public')->delete(str_replace('storage/', '', $user->photo));
             }
 
+            // 🗑️ Eliminar el usuario
             $user->delete();
 
             Log::info('Usuario eliminado correctamente', [
@@ -312,14 +330,15 @@ class UserController extends Controller
             ]);
 
             return response()->json(['message' => 'Usuario eliminado correctamente.'], 200);
+
         } catch (\Exception $e) {
             Log::error('Error inesperado al eliminar usuario', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
-
             return response()->json(['message' => 'Error al eliminar el usuario.'], 500);
         }
     }
+
 }

@@ -7,20 +7,22 @@ return [
         'default' => [
             'api' => [
                 'title' => 'Compra y Venta API',
-                'description' => 'API para gestionar compra y venta',
+                'description' => 'API para gestionar Compra y Venta',
                 'version' => '1.0.0',
                 'termsOfService' => '',
                 'contact' => [
-                    'email' => 'davidsanderson87@gmail.com',
+                    'email' => 'davisanderson87@gmail.com',
                 ],
                 'license' => [
                     'name' => 'MIT',
                     'url' => 'https://opensource.org/licenses/MIT',
                 ],
             ],
+
             'routes' => [
                 'api' => 'api/documentation', // Ruta para acceder a la documentación
             ],
+
             'paths' => [
                 'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),
                 'annotations' => [
@@ -66,5 +68,6 @@ return [
             'securitySchemes' => [],
             'security' => [],
         ],
+
     ],
 ];

@@ -11,13 +11,11 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
+
     /**
-     * Nombre real de la tabla en la base de datos
+     * Nombre real de la tabla en la BD
      */
     protected $table = 'users';
-
-    /** Desactivar timestamps automáticos de Eloquent porque se usan columnas BIGINT (created_at / update_at). */
-    public $timestamps = false;
 
     /**
      * The attributes that are mass assignable.
@@ -29,11 +27,9 @@ class User extends Authenticatable
         'email',
         'password',
         'phone',
-        'adress',
+        'address',
         'photo',
         'role_id',
-        'created_at',
-        'update_at',
     ];
 
     /**
@@ -55,13 +51,15 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
-    public function role()
+
     /**
      * Relación: un usuario pertenece a un rol
      */
+    public function role()
     {
         return $this->belongsTo(Role::class, 'role_id');
     }
+
     /**
      * Relación: un usuario puede tener muchas compras
      */
@@ -69,14 +67,26 @@ class User extends Authenticatable
     {
         return $this->hasMany(Purchase::class, 'user_id');
     }
+
     /**
-     * Relación: un usuario puede tener muchos registros de inventarios
+     * Relación: un usuario puede tener muchas ventas
+     */
+    public function sales()
+    {
+        return $this->hasMany(Sale::class, 'user_id');
+    }
+
+    /**
+     * Relación: un usuario puede tener muchos registros de inventario
      */
     public function inventories()
     {
         return $this->hasMany(Inventory::class, 'user_id');
     }
-    /**Relacion un usuario pueede tener muchas transacciones */
+
+    /**
+     * Relación: un usuario puede tener muchas transacciones
+     */
     public function transactions()
     {
         return $this->hasMany(Transaction::class, 'user_id');

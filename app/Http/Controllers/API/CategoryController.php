@@ -3,41 +3,37 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
-use Throwable;
 
+use App\Models\Category;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * @OA\Tag(
+ *     name="Categorías",
+ *     description="Endpoints para la gestión de categorías de productos"
+ * )
+ */
 class CategoryController extends Controller
 {
     /**
      * @OA\Get(
      *     path="/api/categories",
      *     summary="Listar todas las categorías",
-     *     description="Obtiene el listado completo de categorías registradas en el sistema.",
      *     tags={"Categorías"},
      *     security={{"bearerAuth":{}}},
      *     @OA\Response(
      *         response=200,
      *         description="Listado obtenido correctamente",
-     *         @OA\JsonContent(
-     *             type="array",
+     *         @OA\JsonContent(type="array",
      *             @OA\Items(
      *                 @OA\Property(property="id", type="integer", example=1),
-     *                 @OA\Property(property="name", type="string", example="Electrónica"),
-     *                 @OA\Property(property="description", type="string", example="Dispositivos y accesorios")
+     *                 @OA\Property(property="name", type="string", example="Tecnología"),
+     *                 @OA\Property(property="description", type="string", example="Productos tecnológicos")
      *             )
      *         )
      *     ),
-     *     @OA\Response(
-     *         response=401,
-     *         description="No autenticado"
-     *     ),
-     *     @OA\Response(
-     *         response=500,
-     *         description="Error interno del servidor"
-     *     )
+     *     @OA\Response(response=500, description="Error interno del servidor")
      * )
      */
     public function index()
@@ -45,21 +41,21 @@ class CategoryController extends Controller
         try {
             $categories = Category::all();
 
-            Log::info('Listado de categorías obtenido correctamente.', [
+            Log::info('Listado de categorías obtenido', [
                 'total' => $categories->count(),
                 'timestamp' => now()->toDateTimeString(),
             ]);
 
             return response()->json($categories, 200);
         } catch (\Exception $e) {
-            Log::error('Error al obtener categorías.', [
+            Log::error('Error al obtener categorías', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
 
             return response()->json([
-                'message' => 'Ocurrió un error al obtener las categorías.',
+                'message' => 'Ocurrió un error al obtener las categorías.'
             ], 500);
         }
     }
@@ -75,11 +71,11 @@ class CategoryController extends Controller
      *         @OA\JsonContent(
      *             required={"name"},
      *             @OA\Property(property="name", type="string", example="Electrónica"),
-     *             @OA\Property(property="description", type="string", example="Dispositivos y accesorios")
+     *             @OA\Property(property="description", type="string", example="Productos electrónicos")
      *         )
      *     ),
      *     @OA\Response(response=201, description="Categoría creada correctamente"),
-     *     @OA\Response(response=422, description="Error de validación en los datos enviados"),
+     *     @OA\Response(response=422, description="Datos inválidos"),
      *     @OA\Response(response=500, description="Error interno del servidor")
      * )
      */
@@ -91,15 +87,7 @@ class CategoryController extends Controller
                 'description' => 'nullable|string',
             ]);
 
-            $now = time();
-
-            // Asignar created_at y update_at como timestamp UNIX (BIGINT) requerido por el esquema
-            $category = Category::create([
-                'name' => $validated['name'],
-                'description' => $validated['description'] ?? '',
-                'created_at' => $now,
-                'update_at' => $now,
-            ]);
+            $category = Category::create($validated);
 
             Log::info('Categoría creada', [
                 'category_id' => $category->id,
@@ -109,16 +97,16 @@ class CategoryController extends Controller
 
             return response()->json([
                 'message' => 'Categoría creada correctamente.',
-                'data' => $category,
+                'data' => $category
             ], 201);
-        } catch (ValidationException $e) {
+        } catch (\Illuminate\Validation\ValidationException $e) {
             Log::warning('Error de validación al crear categoría', [
                 'errors' => $e->errors(),
             ]);
 
             return response()->json([
                 'message' => 'Datos inválidos.',
-                'errors' => $e->errors(),
+                'errors' => $e->errors()
             ], 422);
         } catch (\Exception $e) {
             Log::error('Error inesperado al crear categoría', [
@@ -128,7 +116,7 @@ class CategoryController extends Controller
             ]);
 
             return response()->json([
-                'message' => 'Ocurrió un error al crear la categoría.',
+                'message' => 'Ocurrió un error al crear la categoría.'
             ], 500);
         }
     }
@@ -170,7 +158,7 @@ class CategoryController extends Controller
             ]);
 
             return response()->json([
-                'message' => 'Ocurrió un error al obtener la categoría.',
+                'message' => 'Ocurrió un error al obtener la categoría.'
             ], 500);
         }
     }
@@ -191,14 +179,13 @@ class CategoryController extends Controller
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *             required={"name"},
-     *             @OA\Property(property="name", type="string", example="Electrónica"),
-     *             @OA\Property(property="description", type="string", example="Dispositivos y accesorios")
+     *             @OA\Property(property="name", type="string", example="Electrodomésticos"),
+     *             @OA\Property(property="description", type="string", example="Productos para el hogar")
      *         )
      *     ),
      *     @OA\Response(response=200, description="Categoría actualizada correctamente"),
      *     @OA\Response(response=404, description="Categoría no encontrada"),
-     *     @OA\Response(response=422, description="Error de validación en los datos enviados"),
+     *     @OA\Response(response=422, description="Datos inválidos"),
      *     @OA\Response(response=500, description="Error interno del servidor")
      * )
      */
@@ -213,52 +200,36 @@ class CategoryController extends Controller
             $category = Category::find($id);
 
             if (!$category) {
-                Log::warning('Intento de actualización de categoría no existente.', [
-                    'id' => $id,
-                ]);
-
-                return response()->json([
-                    'message' => 'Categoría no encontrada.',
-                ], 404);
+                Log::warning('Intento de actualización de categoría no existente', ['id' => $id]);
+                return response()->json(['message' => 'Categoría no encontrada.'], 404);
             }
 
-            // Actualizar timestamp UNIX de modificación y campos enviados
-            $category->update([
-                'name' => $validated['name'],
-                'description' => $validated['description'] ?? $category->description,
-                'update_at' => time(),
-            ]);
+            $category->update($validated);
 
             Log::info('Categoría actualizada', [
                 'category_id' => $category->id,
-                'user_id' => $request->user()?->id,
-                'timestamp' => now()->toDateTimeString(),
+                'user_id' => $request->user()->id ?? null,
             ]);
 
             return response()->json([
                 'message' => 'Categoría actualizada correctamente.',
-                'data' => $category,
+                'data' => $category
             ], 200);
-        } catch (ValidationException $e) {
-            Log::warning('Error de validación al actualizar categoría.', [
-                'id' => $id,
-                'errors' => $e->errors(),
-            ]);
-
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::warning('Error de validación al actualizar categoría', ['errors' => $e->errors()]);
             return response()->json([
                 'message' => 'Datos inválidos.',
-                'errors' => $e->errors(),
+                'errors' => $e->errors()
             ], 422);
-        } catch (Throwable $e) {
-            Log::error('Error inesperado al actualizar categoría.', [
-                'id' => $id,
+        } catch (\Exception $e) {
+            Log::error('Error inesperado al actualizar categoría', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
 
             return response()->json([
-                'message' => 'Ocurrió un error al actualizar la categoría.',
+                'message' => 'Ocurrió un error al actualizar la categoría.'
             ], 500);
         }
     }
@@ -287,9 +258,7 @@ class CategoryController extends Controller
             $category = Category::find($id);
 
             if (!$category) {
-                Log::warning('Intento de eliminación de categoría no existente.', [
-                    'id' => $id,
-                ]);
+                Log::warning('Intento de eliminación de categoría no existente', ['id' => $id]);
                 return response()->json(['message' => 'Categoría no encontrada.'], 404);
             }
 
@@ -309,7 +278,7 @@ class CategoryController extends Controller
             ]);
 
             return response()->json([
-                'message' => 'Ocurrió un error al eliminar la categoría.',
+                'message' => 'Ocurrió un error al eliminar la categoría.'
             ], 500);
         }
     }

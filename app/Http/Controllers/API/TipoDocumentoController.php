@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\TipoDocumento;
 use Illuminate\Http\Request;
+use App\Models\TipoDocumento;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 
 /**
  * @OA\Tag(
@@ -25,12 +24,11 @@ class TipoDocumentoController extends Controller
      *     @OA\Response(
      *         response=200,
      *         description="Listado obtenido correctamente",
-     *         @OA\JsonContent(
-     *             type="array",
+     *         @OA\JsonContent(type="array",
      *             @OA\Items(
      *                 @OA\Property(property="id", type="integer", example=1),
      *                 @OA\Property(property="name", type="string", example="Factura"),
-     *                 @OA\Property(property="description", type="string", example="Comprobante de venta"),
+     *                 @OA\Property(property="description", type="string", example="Documento de venta con RUC"),
      *                 @OA\Property(property="type", type="string", example="venta")
      *             )
      *         )
@@ -49,13 +47,12 @@ class TipoDocumentoController extends Controller
             ]);
 
             return response()->json($tipos, 200);
-        } catch (\Throwable $e) {
+        } catch (\Exception $e) {
             Log::error('Error al obtener tipos de documento', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
-
             return response()->json(['message' => 'Error al obtener los tipos de documento.'], 500);
         }
     }
@@ -71,7 +68,7 @@ class TipoDocumentoController extends Controller
      *         @OA\JsonContent(
      *             required={"name", "type"},
      *             @OA\Property(property="name", type="string", example="Boleta"),
-     *             @OA\Property(property="description", type="string", example="Documento de venta"),
+     *             @OA\Property(property="description", type="string", example="Documento de venta sin RUC"),
      *             @OA\Property(property="type", type="string", example="venta")
      *         )
      *     ),
@@ -85,43 +82,33 @@ class TipoDocumentoController extends Controller
         try {
             $validated = $request->validate([
                 'name' => 'required|string|max:255|unique:tipodocumento,name',
-                'description' => 'nullable|string|max:255',
-                'type' => 'required|string|max:255',
+                'description' => 'nullable|string|max:500',
+                'type' => 'required|string|max:100',
             ]);
 
-            $now = time();
-
-            $tipo = TipoDocumento::create([
-                'name' => $validated['name'],
-                'description' => $validated['description'] ?? '',
-                'type' => $validated['type'],
-                'created_at' => $now,
-                'update_at' => $now,
-            ]);
+            $tipo = TipoDocumento::create($validated);
 
             Log::info('Tipo de documento creado', [
                 'tipodocumento_id' => $tipo->id,
-                'user_id' => $request->user()?->id,
+                'user_id' => $request->user()->id ?? null,
             ]);
 
             return response()->json([
                 'message' => 'Tipo de documento creado correctamente.',
-                'data' => $tipo,
+                'data' => $tipo
             ], 201);
         } catch (\Illuminate\Validation\ValidationException $e) {
             Log::warning('Error de validación al crear tipo de documento', ['errors' => $e->errors()]);
-
             return response()->json([
                 'message' => 'Datos inválidos.',
-                'errors' => $e->errors(),
+                'errors' => $e->errors()
             ], 422);
-        } catch (\Throwable $e) {
+        } catch (\Exception $e) {
             Log::error('Error inesperado al crear tipo de documento', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
-
             return response()->json(['message' => 'Error al crear el tipo de documento.'], 500);
         }
     }
@@ -133,11 +120,8 @@ class TipoDocumentoController extends Controller
      *     tags={"Tipos de Documento"},
      *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
-     *         name="id",
-     *         in="path",
-     *         required=true,
-     *         @OA\Schema(type="integer"),
-     *         description="ID del tipo de documento"
+     *         name="id", in="path", required=true,
+     *         @OA\Schema(type="integer"), description="ID del tipo de documento"
      *     ),
      *     @OA\Response(response=200, description="Tipo de documento encontrado"),
      *     @OA\Response(response=404, description="Tipo de documento no encontrado"),
@@ -151,18 +135,16 @@ class TipoDocumentoController extends Controller
 
             if (!$tipo) {
                 Log::warning('Tipo de documento no encontrado', ['id' => $id]);
-
                 return response()->json(['message' => 'Tipo de documento no encontrado.'], 404);
             }
 
             return response()->json($tipo, 200);
-        } catch (\Throwable $e) {
+        } catch (\Exception $e) {
             Log::error('Error al obtener tipo de documento', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
-
             return response()->json(['message' => 'Error al obtener el tipo de documento.'], 500);
         }
     }
@@ -171,22 +153,19 @@ class TipoDocumentoController extends Controller
      * @OA\Put(
      *     path="/api/tipodocumento/{id}",
      *     summary="Actualizar un tipo de documento existente",
-     *     description="Permite modificar los datos de un tipo de documento existente.",
+     *     description="Permite modificar los datos de un tipo de documento existente (nombre, descripción, tipo).",
      *     tags={"Tipos de Documento"},
      *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
-     *         name="id",
-     *         in="path",
-     *         required=true,
-     *         @OA\Schema(type="integer"),
-     *         description="ID del tipo de documento"
+     *         name="id", in="path", required=true,
+     *         @OA\Schema(type="integer"), description="ID del tipo de documento"
      *     ),
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *             required={"name", "type"},
+     *             required={"name","type"},
      *             @OA\Property(property="name", type="string", example="Factura actualizada"),
-     *             @OA\Property(property="description", type="string", example="Documento de venta"),
+     *             @OA\Property(property="description", type="string", example="Documento de venta con RUC actualizado"),
      *             @OA\Property(property="type", type="string", example="venta")
      *         )
      *     ),
@@ -199,55 +178,42 @@ class TipoDocumentoController extends Controller
     public function update(Request $request, $id)
     {
         try {
+            $validated = $request->validate([
+                'name' => 'required|string|max:255|unique:tipodocumento,name,' . $id,
+                'description' => 'nullable|string|max:500',
+                'type' => 'required|string|max:100',
+            ]);
+
             $tipo = TipoDocumento::find($id);
 
             if (!$tipo) {
                 Log::warning('Intento de actualización de tipo de documento no existente', ['id' => $id]);
-
                 return response()->json(['message' => 'Tipo de documento no encontrado.'], 404);
             }
 
-            $validated = $request->validate([
-                'name' => [
-                    'required',
-                    'string',
-                    'max:255',
-                    Rule::unique('tipodocumento', 'name')->ignore($tipo->id),
-                ],
-                'description' => 'nullable|string|max:255',
-                'type' => 'required|string|max:255',
-            ]);
-
-            $tipo->update([
-                'name' => $validated['name'],
-                'description' => $validated['description'] ?? $tipo->description,
-                'type' => $validated['type'],
-                'update_at' => time(),
-            ]);
+            $tipo->update($validated);
 
             Log::info('Tipo de documento actualizado', [
                 'tipodocumento_id' => $tipo->id,
-                'user_id' => $request->user()?->id,
+                'user_id' => $request->user()->id ?? null,
             ]);
 
             return response()->json([
                 'message' => 'Tipo de documento actualizado correctamente.',
-                'data' => $tipo,
+                'data' => $tipo
             ], 200);
         } catch (\Illuminate\Validation\ValidationException $e) {
             Log::warning('Error de validación al actualizar tipo de documento', ['errors' => $e->errors()]);
-
             return response()->json([
                 'message' => 'Datos inválidos.',
-                'errors' => $e->errors(),
+                'errors' => $e->errors()
             ], 422);
-        } catch (\Throwable $e) {
+        } catch (\Exception $e) {
             Log::error('Error inesperado al actualizar tipo de documento', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
-
             return response()->json(['message' => 'Error al actualizar el tipo de documento.'], 500);
         }
     }
@@ -259,11 +225,8 @@ class TipoDocumentoController extends Controller
      *     tags={"Tipos de Documento"},
      *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
-     *         name="id",
-     *         in="path",
-     *         required=true,
-     *         @OA\Schema(type="integer"),
-     *         description="ID del tipo de documento"
+     *         name="id", in="path", required=true,
+     *         @OA\Schema(type="integer"), description="ID del tipo de documento"
      *     ),
      *     @OA\Response(response=200, description="Tipo de documento eliminado correctamente"),
      *     @OA\Response(response=404, description="Tipo de documento no encontrado"),
@@ -277,7 +240,6 @@ class TipoDocumentoController extends Controller
 
             if (!$tipo) {
                 Log::warning('Intento de eliminación de tipo de documento no existente', ['id' => $id]);
-
                 return response()->json(['message' => 'Tipo de documento no encontrado.'], 404);
             }
 
@@ -285,17 +247,16 @@ class TipoDocumentoController extends Controller
 
             Log::info('Tipo de documento eliminado', [
                 'tipodocumento_id' => $id,
+                'timestamp' => now()->toDateTimeString(),
             ]);
 
             return response()->json(['message' => 'Tipo de documento eliminado correctamente.'], 200);
-        } catch (\Throwable $e) {
-            Log::error('Error al eliminar tipo de documento', [
-                'tipodocumento_id' => $id,
+        } catch (\Exception $e) {
+            Log::error('Error inesperado al eliminar tipo de documento', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
-
             return response()->json(['message' => 'Error al eliminar el tipo de documento.'], 500);
         }
     }

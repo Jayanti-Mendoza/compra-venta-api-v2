@@ -8,13 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     use HasFactory;
-    /**
-     * Nombre real de la tabla en la base de datos
+
+        /**
+     * Nombre real de la tabla en la BD
      */
     protected $table = 'products';
 
     /**
-     * campos asignables
+     * Campos asignables
      */
     protected $fillable = [
         'user_id',
@@ -26,8 +27,9 @@ class Product extends Model
         'status',
         'barcode',
         'qrcode',
-        'fechavecimiento'
+        'fechvencimiento',
     ];
+
     /**
      * Relación: un producto pertenece a una categoría
      */
@@ -43,33 +45,36 @@ class Product extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
     /**
      * Relación: un producto puede tener muchas imágenes
      */
     public function images()
     {
-        return $this->hasMany(Image::class, 'product_id');
+        return $this->hasMany(ProductImage::class, 'product_id');
     }
+
     /**
-     * Relación: un producto puede tener muchos detalles
+     * Relación: un producto puede aparecer en muchos detalles de compra
      */
     public function purchaseDetails()
     {
-    return $this->hasMany(PurchaseDetail::class, 'product_id');
+        return $this->hasMany(PurchaseDetail::class, 'product_id');
     }
+
     /**
-     * Relación: un producto puede tener muchos detalles de venta
+     * Relación: un producto puede aparecer en muchos detalles de venta
      */
     public function saleDetails()
     {
-    return $this->hasMany(SaleDetail::class, 'product_id');
+        return $this->hasMany(SaleDetail::class, 'product_id');
     }
+
     /**
-     * Relación: un producto puede tener muchosmovimientos de inventario
+     * Relación: un producto puede tener muchos movimientos de inventario
      */
     public function inventories()
     {
-        return $this->hansMany(Inventory::Class, 'product_id');
+        return $this->hasMany(Inventory::class, 'product_id');
     }
-
 }

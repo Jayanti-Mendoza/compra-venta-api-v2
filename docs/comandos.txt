@@ -1,3 +1,1 @@
 php artisan l5-swagger:generate
-
-C:\php83\php.exe artisan serve --port=8000

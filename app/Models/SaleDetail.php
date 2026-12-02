@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class SaleDetail extends Model
 {
     use HasFactory;
-    /**nombre real de la tabla en la BD */
-    protected $table= 'detalle_ventas';
+
+    /**
+     * Nombre real de la tabla en la BD
+     */
+    protected $table = 'detalle_ventas';
 
     /**
      * Campos asignables
@@ -21,15 +24,20 @@ class SaleDetail extends Model
         'unit_price',
         'subtotal',
     ];
-    /**Relación un detalle pertenece a una ventana */
+
+    /**
+     * Relación: un detalle pertenece a una venta
+     */
     public function sale()
     {
-        return $this->belongTo(Sale::class, 'sale_id');
+        return $this->belongsTo(Sale::class, 'sale_id');
     }
-    /**Relación: un detalle pertenece a un producto */
+
+    /**
+     * Relación: un detalle pertenece a un producto
+     */
     public function product()
     {
-        return$this->belongsTo(Product::class, 'product_id');
+        return $this->belongsTo(Product::class, 'product_id');
     }
 }
-

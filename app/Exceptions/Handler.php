@@ -2,7 +2,6 @@
 
 namespace App\Exceptions;
 
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 
@@ -27,17 +26,5 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
-    }
-
-    /**
-     * Responde en JSON con 401 en rutas API o peticiones JSON en vez de redirigir a login.
-     */
-    protected function unauthenticated($request, AuthenticationException $exception)
-    {
-        if ($request->is('api/*') || $request->expectsJson()) {
-            return response()->json(['message' => 'No autenticado.'], 401);
-        }
-
-        return redirect()->guest($exception->redirectTo() ?? route('login'));
     }
 }

@@ -1,66 +1,229 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 💲 Compra-Venta API v2
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API RESTful desarrollada con **Laravel 10** para la gestión completa de un sistema de **compras y ventas**, con autenticación JWT vía **Sanctum**, documentación **Swagger (OpenAPI 3)** y soporte de archivos multimedia (fotos, códigos QR y códigos de barras).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Tecnologías principales
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Categoría             | Herramienta / Librería                                                      |
+| --------------------- | --------------------------------------------------------------------------- |
+| **Framework**         | [Laravel 10](https://laravel.com/)                                          |
+| **Autenticación**     | [Laravel Sanctum](https://laravel.com/docs/10.x/sanctum)                    |
+| **Documentación API** | [L5-Swagger (OpenAPI 3)](https://github.com/DarkaOnLine/L5-Swagger)         |
+| **Frontend base**     | [Laravel Breeze](https://laravel.com/docs/10.x/starter-kits#breeze)         |
+| **Base de datos**     | MySQL                                                                       |
+| **Códigos QR**        | [Simple QrCode](https://github.com/SimpleSoftwareIO/simple-qrcode)          |
+| **Códigos de barras** | [Picqer Barcode Generator](https://github.com/picqer/php-barcode-generator) |
+| **Logs**              | Laravel Log + Monolog                                                       |
+| **Almacenamiento**    | Laravel Storage (disco `public`)                                            |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 🧹 Estructura del proyecto
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```bash
+compra-venta-api-v2/
+│
+├── app/
+│   ├── Http/
+│   │   └── Controllers/API/        # Controladores de API (Users, Customers, Products, etc.)
+│   ├── Models/                     # Modelos con relaciones
+│   └── ...
+│
+├── public/
+│   └── storage/                    # Enlace simbólico a storage/app/public
+│
+├── storage/
+│   └── app/public/
+│       ├── users/                  # Fotos de usuarios
+│       ├── suppliers/              # Fotos de proveedores
+│       ├── customers/              # Fotos de clientes
+│       ├── products/               # Imágenes de productos
+│       ├── barcodes/               # Códigos de barras en PNG
+│       └── qrcodes/                # Códigos QR en SVG
+│
+├── routes/
+│   └── api.php                     # Rutas protegidas con Sanctum
+│
+├── config/
+│   └── l5-swagger.php              # Configuración Swagger personalizada
+│
+└── README.md
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## ⚙️ Instalación y configuración
 
-## Laravel Sponsors
+### 1️⃣ Clonar el repositorio
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+git clone https://github.com/tuusuario/compra-venta-api-v2.git
+cd compra-venta-api-v2
+```
 
-### Premium Partners
+### 2️⃣ Instalar dependencias
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```bash
+composer install
+npm install && npm run dev
+```
 
-## Contributing
+### 3️⃣ Configurar el entorno
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Copia el archivo `.env.example` y actualiza las variables necesarias:
 
-## Code of Conduct
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Asegúrate de configurar correctamente tu conexión MySQL:
 
-## Security Vulnerabilities
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=compra_venta_v2
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Y agrega las variables para Swagger:
 
-## License
+```env
+L5_SWAGGER_CONST_HOST=http://localhost:8000
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## 🧠 Instalaciones iniciales
+
+### 🔹 Laravel Breeze (Frontend y autenticación básica)
+
+```bash
+composer require laravel/breeze --dev
+php artisan breeze:install api
+npm install && npm run dev
+```
+
+### 🔹 Swagger (documentación automática)
+
+```bash
+composer require "darkaonline/l5-swagger"
+php artisan vendor:publish --provider "L5Swagger\L5SwaggerServiceProvider"
+php artisan l5-swagger:generate
+```
+
+### 🔹 Códigos QR y de barras
+
+```bash
+composer require simplesoftwareio/simple-qrcode
+composer require picqer/php-barcode-generator
+```
+
+---
+
+## 🔐 Autenticación
+
+La API utiliza **Laravel Sanctum**.
+Cada usuario obtiene un **token personal** tras iniciar sesión en `/api/login`,
+y debe incluirlo en el encabezado de las solicitudes protegidas:
+
+```bash
+Authorization: Bearer TU_TOKEN_AQUI
+```
+
+---
+
+## 📚 Endpoints principales
+
+| Entidad                  | Ruta Base            | Descripción                                                               |
+| ------------------------ | -------------------- | ------------------------------------------------------------------------- |
+| 👨‍💼 **Usuarios**           | `/api/users`         | CRUD completo de usuarios con subida de foto y roles                      |
+| 🧩 **Roles**              | `/api/roles`         | Gestión de roles del sistema                                              |
+| 📄 **Tipos de documento** | `/api/tipodocumento` | Tipos de documentos usados en compras y ventas                            |
+| 👥 **Clientes**           | `/api/customers`     | CRUD completo de clientes con foto                                        |
+| 🏢 **Proveedores**        | `/api/suppliers`     | CRUD completo de proveedores con foto                                     |
+| 📦 **Productos**          | `/api/products`      | CRUD completo + generación automática de código de barras y QR            |
+| 🛒 **Compras**            | `/api/purchases`     | Registro de compras con PDF automático y detalle asociado                 |
+| 💰 **Ventas**             | `/api/sales`         | Registro de ventas con PDF automático y detalle asociado                  |
+| 📊 **Inventario**         | `/api/inventories`   | Listado y detalle de movimientos de inventario (con filtro por fechas)    |
+| 💸 **Transacciones**      | `/api/transactions`  | Registro de movimientos financieros (compras y ventas) + detalle asociado |
+| 📈 **Dashboard**          | `/api/dashboard/...` | Estadísticas globales y datos para gráficos (ventas, compras, top, etc.)  |
+
+---
+
+### 🔹 Subrutas del Dashboard
+
+| Endpoint                                       | Descripción                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------ |
+| `/api/dashboard/chart-data`                    | Totales de ventas y compras de los últimos 6 meses           |
+| `/api/dashboard/stats`                         | Indicadores generales (categorías, productos, ventas, etc.)  |
+| `/api/dashboard/product-distribution`          | Top 5 productos más vendidos y más comprados                 |
+| `/api/dashboard/top-customers-suppliers`       | Top 5 clientes y proveedores por monto total                 |
+                          |
+
+---
+
+## 📞 Documentación API (Swagger)
+
+Generar documentación:
+
+```bash
+php artisan l5-swagger:generate
+```
+
+Luego abrir en el navegador:
+
+```
+http://localhost:8000/api/documentation
+```
+
+Allí encontrarás todos los endpoints documentados con ejemplos, parámetros y respuestas.
+
+---
+
+## 📦 Generación de códigos QR y de barras
+
+Cada producto nuevo genera automáticamente:
+
+* 📊 **Código de barras**:
+  Guardado como imagen PNG en `storage/app/public/barcodes/{id}.png`.
+
+* 🔳 **Código QR**:
+  Guardado como archivo SVG en `storage/app/public/qrcodes/{id}.svg`.
+
+Ambos archivos se registran automáticamente en los campos `barcode` y `qrcode` de la tabla `products`.
+
+---
+
+## 🧮 Comandos útiles
+
+```bash
+php artisan migrate          # Ejecutar migraciones
+php artisan db:seed          # Poblar base de datos
+php artisan storage:link     # Crear enlace público para archivos
+php artisan serve            # Iniciar servidor local
+php artisan l5-swagger:generate  # Actualizar documentación Swagger
+```
+
+---
+
+## 🧠 Buenas prácticas
+
+✅ Mantén las rutas dentro de grupos `auth:sanctum`.
+✅ Usa logs para seguimiento de errores (`storage/logs/laravel.log`).
+✅ No expongas claves API ni tokens en el repositorio.
+✅ Usa `php artisan config:cache` y `php artisan route:cache` para optimizar rendimiento.
+
+---
+
+## ✨ Créditos
+
+Proyecto desarrollado por **AnderCode** 🧠
+Integrando tecnologías modernas para APIs profesionales con Laravel.
+📧 Contacto: [davisanderson87@gmail.com](mailto:davisanderson87@gmail.com)
+
+---
