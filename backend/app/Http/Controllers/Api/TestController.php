@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 #[OA\Info(
@@ -18,7 +19,7 @@ use OpenApi\Attributes as OA;
 class TestController extends Controller
 {
     #[OA\Get(
-        path: '/test',
+        path: '/api/test',
         summary: 'Endpoint de prueba',
         tags: ['Test'],
         responses: [
@@ -55,5 +56,25 @@ class TestController extends Controller
             'message' => 'API Ecommerce Laravel 13 funcionando correctamente',
             'database' => 'ecommerce',
         ]);
+    }
+
+    #[OA\Get(
+        path: '/api/user',
+        summary: 'Obtener el usuario autenticado',
+        description: 'Devuelve el usuario asociado al token Bearer de Sanctum.',
+        security: [['bearerAuth' => []]],
+        tags: ['Auth'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Usuario autenticado obtenido correctamente',
+                content: new OA\JsonContent(type: 'object')
+            ),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
+        ]
+    )]
+    public function user(Request $request): JsonResponse
+    {
+        return response()->json($request->user());
     }
 }

@@ -50,7 +50,7 @@ class ShippingAddressController extends Controller
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
     )]
@@ -118,7 +118,7 @@ class ShippingAddressController extends Controller
         ),
         responses: [
             new OA\Response(response: 201, description: 'Dirección creada correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 422, description: 'Error de validación'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
@@ -192,7 +192,7 @@ class ShippingAddressController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Dirección obtenida correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Dirección no encontrada'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
@@ -279,7 +279,7 @@ class ShippingAddressController extends Controller
         ),
         responses: [
             new OA\Response(response: 200, description: 'Dirección actualizada correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Dirección no encontrada'),
             new OA\Response(response: 422, description: 'Error de validación'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
@@ -366,7 +366,7 @@ class ShippingAddressController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Dirección eliminada correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Dirección no encontrada'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]

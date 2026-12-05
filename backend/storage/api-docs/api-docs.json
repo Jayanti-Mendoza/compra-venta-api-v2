@@ -12,13 +12,13 @@
         }
     ],
     "paths": {
-        "/test": {
+        "/api/test": {
             "get": {
                 "tags": [
                     "Test"
                 ],
                 "summary": "Endpoint de prueba",
-                "operationId": "b91a0cb06196d68b0e5fb0bc7948b1a2",
+                "operationId": "af4eef7c415174b57a22c482494a6a28",
                 "responses": {
                     "200": {
                         "description": "API funcionando correctamente",
@@ -45,6 +45,36 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/user": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Obtener el usuario autenticado",
+                "description": "Devuelve el usuario asociado al token Bearer de Sanctum.",
+                "operationId": "944a2e21668df7c85abe5a3df3e603d8",
+                "responses": {
+                    "200": {
+                        "description": "Usuario autenticado obtenido correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Token Bearer faltante o inválido"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/api/v1/auth/register": {
@@ -166,6 +196,9 @@
                                 }
                             }
                         }
+                    },
+                    "409": {
+                        "description": "El correo electrónico ya está registrado (conflicto de unicidad)"
                     },
                     "422": {
                         "description": "Error de validación"
@@ -291,7 +324,7 @@
                         }
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     }
                 },
                 "security": [
@@ -331,7 +364,7 @@
                         }
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     }
                 },
                 "security": [
@@ -560,7 +593,7 @@
                         }
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "500": {
                         "description": "Error interno del servidor"
@@ -611,7 +644,7 @@
                         "description": "Stock insuficiente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Producto no encontrado o inactivo"
@@ -677,7 +710,7 @@
                         "description": "Stock insuficiente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Item no encontrado"
@@ -719,7 +752,7 @@
                         "description": "Item eliminado correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Item no encontrado"
@@ -748,7 +781,7 @@
                         "description": "Carrito vaciado correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "500": {
                         "description": "Error interno del servidor"
@@ -774,7 +807,7 @@
                         "description": "Resumen obtenido correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "500": {
                         "description": "Error interno del servidor"
@@ -998,7 +1031,7 @@
                         "description": "Resumen de checkout obtenido correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Dirección no encontrada"
@@ -1067,7 +1100,7 @@
                         "description": "Carrito vacío, producto inactivo o stock insuficiente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "403": {
                         "description": "Uno o más items no pertenecen al usuario autenticado"
@@ -1127,7 +1160,7 @@
                         "description": "Estado no válido"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "500": {
                         "description": "Error interno del servidor"
@@ -1165,7 +1198,7 @@
                         "description": "Orden obtenida correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Orden no encontrada"
@@ -1209,7 +1242,7 @@
                         "description": "La orden no puede cancelarse"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Orden no encontrada"
@@ -1253,7 +1286,7 @@
                         "description": "La orden no está pendiente o ya fue pagada"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Orden no encontrada"
@@ -1732,11 +1765,11 @@
                     "201": {
                         "description": "Reseña creada correctamente"
                     },
-                    "400": {
-                        "description": "El producto ya fue reseñado"
-                    },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
+                    },
+                    "409": {
+                        "description": "El usuario ya registró una reseña para este producto"
                     },
                     "403": {
                         "description": "El usuario no compró el producto"
@@ -1824,7 +1857,7 @@
                         }
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "500": {
                         "description": "Error interno del servidor"
@@ -1902,7 +1935,7 @@
                         }
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "422": {
                         "description": "Error de validación"
@@ -1983,7 +2016,7 @@
                         "description": "La contraseña actual no es correcta"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "422": {
                         "description": "Error de validación"
@@ -2034,7 +2067,7 @@
                         "description": "Reseñas obtenidas correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "500": {
                         "description": "Error interno del servidor"
@@ -2082,7 +2115,7 @@
                         "description": "Productos obtenidos correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "500": {
                         "description": "Error interno del servidor"
@@ -2120,7 +2153,7 @@
                         "description": "Reseña obtenida correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Reseña no encontrada"
@@ -2183,7 +2216,7 @@
                         "description": "Reseña actualizada correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Reseña no encontrada"
@@ -2225,7 +2258,7 @@
                         "description": "Reseña eliminada correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Reseña no encontrada"
@@ -2274,7 +2307,7 @@
                         }
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "500": {
                         "description": "Error interno del servidor"
@@ -2337,7 +2370,7 @@
                         "description": "Dirección creada correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "422": {
                         "description": "Error de validación"
@@ -2378,7 +2411,7 @@
                         "description": "Dirección obtenida correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Dirección no encontrada"
@@ -2456,7 +2489,7 @@
                         "description": "Dirección actualizada correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Dirección no encontrada"
@@ -2498,7 +2531,7 @@
                         "description": "Dirección eliminada correctamente"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Dirección no encontrada"
@@ -2547,7 +2580,7 @@
                         }
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "500": {
                         "description": "Error interno del servidor"
@@ -2593,7 +2626,7 @@
                         "description": "El producto ya existía en wishlist"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Producto no encontrado o inactivo"
@@ -2637,7 +2670,7 @@
                         "description": "Producto eliminado de wishlist"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Producto no encontrado en wishlist"
@@ -2685,7 +2718,7 @@
                         "description": "Estado favorito actualizado"
                     },
                     "401": {
-                        "description": "No autenticado"
+                        "description": "Token Bearer faltante o inválido"
                     },
                     "404": {
                         "description": "Producto no encontrado o inactivo"

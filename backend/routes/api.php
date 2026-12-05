@@ -16,9 +16,7 @@ use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PayPalController;
 use App\Http\Controllers\Api\V1\ReviewController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::get('/user', [TestController::class, 'user'])->middleware('auth:sanctum');
 
 Route::get('/test', [TestController::class, 'index']);
 

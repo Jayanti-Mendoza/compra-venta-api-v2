@@ -30,7 +30,7 @@ class RegisterRequest extends FormRequest
     | Nombre completo del cliente.
     |
     | email:
-    | Debe ser único en la tabla users.
+    | Debe ser válido; la duplicidad se responde como conflicto HTTP 409.
     |
     | password:
     | Debe confirmarse con password_confirmation.
@@ -47,7 +47,7 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string'],
@@ -69,7 +69,6 @@ class RegisterRequest extends FormRequest
             'name.required' => 'El nombre es obligatorio.',
             'email.required' => 'El correo electrónico es obligatorio.',
             'email.email' => 'El correo electrónico no tiene un formato válido.',
-            'email.unique' => 'El correo electrónico ya se encuentra registrado.',
             'password.required' => 'La contraseña es obligatoria.',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
             'password.confirmed' => 'La confirmación de contraseña no coincide.',

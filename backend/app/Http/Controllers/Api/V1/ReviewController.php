@@ -54,7 +54,7 @@ class ReviewController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Reseñas obtenidas correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
     )]
@@ -135,7 +135,7 @@ class ReviewController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Productos obtenidos correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
     )]
@@ -262,7 +262,7 @@ class ReviewController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Reseña obtenida correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Reseña no encontrada'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
@@ -349,8 +349,8 @@ class ReviewController extends Controller
         ),
         responses: [
             new OA\Response(response: 201, description: 'Reseña creada correctamente'),
-            new OA\Response(response: 400, description: 'El producto ya fue reseñado'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
+            new OA\Response(response: 409, description: 'El usuario ya registró una reseña para este producto'),
             new OA\Response(response: 403, description: 'El usuario no compró el producto'),
             new OA\Response(response: 404, description: 'Producto no encontrado'),
             new OA\Response(response: 422, description: 'Error de validación'),
@@ -390,7 +390,7 @@ class ReviewController extends Controller
                     'data' => [
                         'review' => $existingReview,
                     ],
-                ], 400);
+                ], 409);
             }
 
             $review = DB::transaction(function () use ($request, $user, $product) {
@@ -463,7 +463,7 @@ class ReviewController extends Controller
         ),
         responses: [
             new OA\Response(response: 200, description: 'Reseña actualizada correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Reseña no encontrada'),
             new OA\Response(response: 422, description: 'Error de validación'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
@@ -543,7 +543,7 @@ class ReviewController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Reseña eliminada correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Reseña no encontrada'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]

@@ -47,7 +47,7 @@ class CartController extends Controller
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
     )]
@@ -119,7 +119,7 @@ class CartController extends Controller
         responses: [
             new OA\Response(response: 201, description: 'Producto agregado al carrito'),
             new OA\Response(response: 400, description: 'Stock insuficiente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Producto no encontrado o inactivo'),
             new OA\Response(response: 422, description: 'Error de validación'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
@@ -255,7 +255,7 @@ class CartController extends Controller
         responses: [
             new OA\Response(response: 200, description: 'Item actualizado correctamente'),
             new OA\Response(response: 400, description: 'Stock insuficiente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Item no encontrado'),
             new OA\Response(response: 422, description: 'Error de validación'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
@@ -363,7 +363,7 @@ class CartController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Item eliminado correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Item no encontrado'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
@@ -424,7 +424,7 @@ class CartController extends Controller
         tags: ['Cart'],
         responses: [
             new OA\Response(response: 200, description: 'Carrito vaciado correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
     )]
@@ -483,7 +483,7 @@ class CartController extends Controller
         tags: ['Cart'],
         responses: [
             new OA\Response(response: 200, description: 'Resumen obtenido correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
     )]

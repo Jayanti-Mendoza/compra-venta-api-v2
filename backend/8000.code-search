@@ -1,0 +1,37 @@
+# Query: 8000
+# ContextLines: 1
+
+7 resultados - Archivos de 6
+
+backend\.env.example:
+  4  APP_DEBUG=true
+  5: APP_URL=http://192.168.3.148:8000
+  6  
+
+backend\app\Http\Controllers\Api\TestController.php:
+  14  #[OA\Server(
+  15:     url: 'http://127.0.0.1:8000',
+  16      description: 'Servidor local'
+
+backend\config\sanctum.php:
+  22          '%s%s',
+  23:         'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
+  24          Sanctum::currentApplicationUrlWithPort(),
+
+backend\docs\comandos.txt:
+  4  
+  5: http://127.0.0.1:8000/api/documentation
+  6  
+
+backend\storage\api-docs\api-docs.json:
+   9          {
+  10:             "url": "http://127.0.0.1:8000",
+  11              "description": "Servidor local"
+
+mobile\lib\app\utils\env.dart:
+  3      Para emulador Android:
+  4:     http://10.0.2.2:8000/api/v1
+  5  
+  6      Para celular físico:
+  7:     http://IP_DE_TU_PC:8000/api/v1
+  8  

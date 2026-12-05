@@ -51,7 +51,7 @@ class WishlistController extends Controller
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
     )]
@@ -121,7 +121,7 @@ class WishlistController extends Controller
         responses: [
             new OA\Response(response: 201, description: 'Producto agregado a wishlist'),
             new OA\Response(response: 200, description: 'El producto ya existía en wishlist'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Producto no encontrado o inactivo'),
             new OA\Response(response: 422, description: 'Error de validación'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
@@ -221,7 +221,7 @@ class WishlistController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Producto eliminado de wishlist'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Producto no encontrado en wishlist'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
@@ -306,7 +306,7 @@ class WishlistController extends Controller
         ),
         responses: [
             new OA\Response(response: 200, description: 'Estado favorito actualizado'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Producto no encontrado o inactivo'),
             new OA\Response(response: 422, description: 'Error de validación'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),

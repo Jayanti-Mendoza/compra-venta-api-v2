@@ -63,7 +63,7 @@ class ProfileController extends Controller
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 500, description: 'Error interno del servidor')
         ]
     )]
@@ -138,7 +138,7 @@ class ProfileController extends Controller
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 422, description: 'Error de validación'),
             new OA\Response(response: 500, description: 'Error interno del servidor')
         ]
@@ -217,7 +217,7 @@ class ProfileController extends Controller
                 )
             ),
             new OA\Response(response: 400, description: 'La contraseña actual no es correcta'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 422, description: 'Error de validación'),
             new OA\Response(response: 500, description: 'Error interno del servidor')
         ]

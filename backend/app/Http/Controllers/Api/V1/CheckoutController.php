@@ -55,7 +55,7 @@ class CheckoutController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Resumen de checkout obtenido correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Dirección no encontrada'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
@@ -159,7 +159,7 @@ class CheckoutController extends Controller
         responses: [
             new OA\Response(response: 201, description: 'Orden creada correctamente'),
             new OA\Response(response: 400, description: 'Carrito vacío, producto inactivo o stock insuficiente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 403, description: 'Uno o más items no pertenecen al usuario autenticado'),
             new OA\Response(response: 404, description: 'Dirección no encontrada'),
             new OA\Response(response: 422, description: 'Error de validación'),

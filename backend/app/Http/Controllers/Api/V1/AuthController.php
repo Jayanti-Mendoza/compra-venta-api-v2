@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Auth\LoginRequest;
 use App\Http\Requests\Api\Auth\RegisterRequest;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -85,19 +86,41 @@ class AuthController extends Controller
                     ]
                 )
             ),
+            new OA\Response(response: 409, description: 'El correo electrónico ya está registrado (conflicto de unicidad)'),
             new OA\Response(response: 422, description: 'Error de validación')
         ]
     )]
     public function register(RegisterRequest $request): JsonResponse
     {
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'role' => 'customer',
-        ]);
+        if (User::where('email', $request->email)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'El correo electrónico ya se encuentra registrado.',
+            ], 409);
+        }
+
+        try {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'phone' => $request->phone,
+                'address' => $request->address,
+                'role' => 'customer',
+            ]);
+        } catch (QueryException $e) {
+            $isDuplicateEmail = ($e->errorInfo[1] ?? null) === 1062
+                && str_contains(strtolower($e->getMessage()), 'email');
+
+            if ($isDuplicateEmail) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'El correo electrónico ya se encuentra registrado.',
+                ], 409);
+            }
+
+            throw $e;
+        }
 
         $token = $user->createToken('ecommerce-api-token')->plainTextToken;
 
@@ -222,7 +245,7 @@ class AuthController extends Controller
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: 'No autenticado')
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido')
         ]
     )]
     public function me(Request $request): JsonResponse
@@ -264,7 +287,7 @@ class AuthController extends Controller
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: 'No autenticado')
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido')
         ]
     )]
     public function logout(Request $request): JsonResponse

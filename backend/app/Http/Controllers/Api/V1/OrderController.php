@@ -58,7 +58,7 @@ class OrderController extends Controller
         responses: [
             new OA\Response(response: 200, description: 'Órdenes obtenidas correctamente'),
             new OA\Response(response: 400, description: 'Estado no válido'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
     )]
@@ -165,7 +165,7 @@ class OrderController extends Controller
         ],
         responses: [
             new OA\Response(response: 200, description: 'Orden obtenida correctamente'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Orden no encontrada'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]
@@ -252,7 +252,7 @@ class OrderController extends Controller
         responses: [
             new OA\Response(response: 200, description: 'Orden cancelada correctamente'),
             new OA\Response(response: 400, description: 'La orden no puede cancelarse'),
-            new OA\Response(response: 401, description: 'No autenticado'),
+            new OA\Response(response: 401, description: 'Token Bearer faltante o inválido'),
             new OA\Response(response: 404, description: 'Orden no encontrada'),
             new OA\Response(response: 500, description: 'Error interno del servidor'),
         ]

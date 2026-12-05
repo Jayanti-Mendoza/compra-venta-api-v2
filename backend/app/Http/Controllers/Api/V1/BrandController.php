@@ -156,11 +156,6 @@ class BrandController extends Controller
     {
         try {
             $brand = Brand::query()
-                ->withCount([
-                    'products as active_products_count' => function ($query) {
-                        $query->where('status', 'active');
-                    }
-                ])
                 ->where('slug', $slug)
                 ->first();
 
